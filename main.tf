@@ -136,6 +136,7 @@ resource "aws_instance" "jenkins" {
     EOF
 }
 
+# jenkinc (CI) public+eip
 resource "aws_eip" "jenkins_eip" {
     count = var.create_jenkins_instance ? 1:0
     instance = aws_instance.jenkins[count.index].id
@@ -169,6 +170,7 @@ resource "aws_instance" "jenkins_cd" {
         systemctl start jenkins
     EOF
 }
+# jenkins agent public
 resource "aws_instance" "build_agent" {
     ami = data.aws_ssm_parameter.amazon_linux_2.value
     instance_type = var.instance_type
