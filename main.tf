@@ -137,7 +137,8 @@ resource "aws_instance" "jenkins" {
 }
 
 resource "aws_eip" "jenkins_eip" {
-    instance = aws_instance.jenkins.id
+    count = var.create_jenkins_instance ? 1:0
+    instance = aws_instance.jenkins[count.index].id
     vpc = true
     depends_on = [aws_internet_gateway.igw]
 }
