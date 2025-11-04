@@ -46,7 +46,7 @@ jobs:
 
       # 2) Trivy config scan (레포지토리 파일 기반 IaC 검사)
       - name: Run Trivy (config) and write SARIF
-        uses: aquasecurity/trivy-action@v0.5.0
+        uses: aquasecurity/trivy-action@v0
         with:
           scan-type: 'config'             # config 모드로 IaC/K8s/Terraform 파일 점검
           format: 'sarif'                 # SARIF 형식 출력
