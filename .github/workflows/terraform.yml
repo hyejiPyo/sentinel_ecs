@@ -38,7 +38,7 @@ jobs:
 
       # 1) tfsec SARIF (Terraform 전용 - AST 기반 검사)
       - name: Run tfsec (generate SARIF)
-        uses: aquasecurity/tfsec-sarif-action@v0.1.4
+        uses: aquasecurity/tfsec-action@v1.0.0
         with:
           sarif_file: tfsec.sarif
           # full_repo: true   # 필요한 경우 전체 repo 스캔
@@ -46,7 +46,7 @@ jobs:
 
       # 2) Trivy config scan (레포지토리 파일 기반 IaC 검사)
       - name: Run Trivy (config) and write SARIF
-        uses: aquasecurity/trivy-action@v0
+        uses: aquasecurity/trivy-action@v0.33.1
         with:
           scan-type: 'config'             # config 모드로 IaC/K8s/Terraform 파일 점검
           format: 'sarif'                 # SARIF 형식 출력
