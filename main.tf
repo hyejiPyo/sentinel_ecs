@@ -198,6 +198,22 @@ resource "aws_instance" "build_agent" {
     EOF
 }
 
+resource "aws_instance" "prod_server" {
+    ami = data.aws_ssm_parameter.amazon_linux_2.value
+    instance_type = var.instance_type
+    subnet_id = aws_subnet.private_prod.id
+    vpc_security_group_ids = [aws_security_group.build_agent_sg.id] // 필요시 별도 SG 생성
+    associate_public_ip_address = false
+    key_name = var.key_name
+
+    tags = { Name = "Prod-Server" }
+    user_data = <<-EOF
+        #!/bin/bash
+        yum update -y
+        # 운영 서비스 실행 스크립트 추가
+    EOF
+}
+
 resource "aws_instance" "prometheus" {
     ami = data.aws_ssm_parameter.amazon_linux_2.value
     instance_type = var.instance_type

@@ -27,26 +27,44 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+        uses: actions/checkout@v4
         with:
-          terraform_version: 1.10.5
+          fetch-depth: 0
 
-    # 배포 전 Terraform 코드 취약점 분석(tfsec 사용)
-    #  - name: Terraform Static Security Scan (tfsec)
-    #    uses: aquasecurity/tfsec-action@v1.0.3
+      - name: Set up Go (optional, tfsec binary needs it only if you run from source)
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.20' # optional, tfsec action wraps binary so not strictly required
 
-    # Trivy Config로 IaC 보안 점검
-    #  - name: Terraform Static Security Scan(Trivy)
-    #    uses: aquasecurity/trivy-action@master
-    #    with:
-    #      scan-type: config
-    #      scan-ref: .
-    #      severity: CRITICAL, HIGH
-    #      format : table
-    #      output: ./report/terraform-config-scan.txt
+      # 1) tfsec SARIF (Terraform 전용 - AST 기반 검사)
+      - name: Run tfsec (generate SARIF)
+        uses: aquasecurity/tfsec-sarif-action@v0.1.4
+        with:
+          sarif_file: tfsec.sarif
+          # full_repo: true   # 필요한 경우 전체 repo 스캔
+        # tfsec 내부는 SARIF 생성이 가능하며, 액션으로 바로 생성할 수 있음. :contentReference[oaicite:1]{index=1}
+
+      # 2) Trivy config scan (레포지토리 파일 기반 IaC 검사)
+      - name: Run Trivy (config) and write SARIF
+        uses: aquasecurity/trivy-action@v0.5.0
+        with:
+          scan-type: 'config'             # config 모드로 IaC/K8s/Terraform 파일 점검
+          format: 'sarif'                 # SARIF 형식 출력
+          output: 'trivy-config.sarif'    # 파일명
+          severity: 'CRITICAL,HIGH'       # 검사에 포함할 심각도
+          timeout: '10m'
+          # limit-severities-for-sarif: true  # 필요시 SARIF에 심각도 필터 적용 (참고 이 옵션 동작 관련 이슈 존재). :contentReference[oaicite:2]{index=2}
+
+      # 3) Upload SARIF files to GitHub Code scanning (Security tab)
+      - name: Upload tfsec SARIF
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: tfsec.sarif
+
+      - name: Upload Trivy SARIF
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: trivy-config.sarif
 
 
       - name: Terraform Init
